@@ -23,3 +23,8 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 
 ---
 ## Refactored Solution 
+
+### Key Improvements
+1. **Transactional safety**  
+   - Wraps all operations in a DB transaction.  
+   - Either all stock deductions + order lines succeed, or none.
