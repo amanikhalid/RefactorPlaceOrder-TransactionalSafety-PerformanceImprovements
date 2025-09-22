@@ -44,3 +44,7 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 5. **Historical accuracy**  
    - Snapshots `UnitPrice` and `LineTotal` per order line.  
    - Ensures correct invoice history even if prices change.
+
+
+6. **Consistent rounding**  
+   - Line totals and order total rounded with `MidpointRounding.AwayFromZero`.
