@@ -48,3 +48,7 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 
 6. **Consistent rounding**  
    - Line totals and order total rounded with `MidpointRounding.AwayFromZero`.
+
+
+7. **Better error handling**  
+   - `ProductNotFoundException`, `InsufficientStockException`, etc.
