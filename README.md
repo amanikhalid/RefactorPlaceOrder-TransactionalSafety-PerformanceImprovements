@@ -52,3 +52,86 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 
 7. **Better error handling**  
    - `ProductNotFoundException`, `InsufficientStockException`, etc.
+
+   ---
+
+   ## Example Implementation (C#)
+
+```csharp
+public int PlaceOrder(List<OrderItemDTO> items, int userId)
+{
+    if (items == null || items.Count == 0)
+        throw new ArgumentException("Empty order.");
+
+    // 1. Aggregate duplicates
+    var lines = items
+        .GroupBy(x => x.ProductId)
+        .Select(g => new { ProductId = g.Key, Qty = g.Sum(x => x.Quantity) })
+        .ToList();
+
+    // 2. Batch fetch products
+    var products = _productService.GetByIds(lines.Select(x => x.ProductId).ToList());
+    var prodMap = products.ToDictionary(p => p.PID);
+
+    // 3. Validate existence & quantities
+    foreach (var l in lines)
+    {
+        if (!prodMap.ContainsKey(l.ProductId))
+            throw new ProductNotFoundException(l.ProductId);
+        if (l.Qty <= 0)
+            throw new ArgumentOutOfRangeException($"Invalid qty for PID {l.ProductId}");
+    }
+
+    using (var tx = _db.BeginTransaction())
+    {
+        try
+        {
+            var order = new Order
+            {
+                UID = userId,
+                OrderDate = DateTimeOffset.UtcNow,
+                TotalAmount = 0m
+            };
+            AddOrder(order);
+
+            decimal total = 0m;
+            var orderLines = new List<OrderProducts>();
+
+            foreach (var l in lines.OrderBy(x => x.ProductId))
+            {
+                var p = prodMap[l.ProductId];
+
+                // Atomic stock decrement
+                var updated = _productService.TryDecrementStock(p.PID, l.Qty);
+                if (!updated)
+                    throw new InsufficientStockException(p.PID, l.Qty);
+
+                var unit = p.Price;
+                var lineTotal = Math.Round(unit * l.Qty, 2, MidpointRounding.AwayFromZero);
+
+                orderLines.Add(new OrderProducts
+                {
+                    OID = order.OID,
+                    PID = p.PID,
+                    Quantity = l.Qty,
+                    UnitPrice = unit,
+                    LineTotal = lineTotal
+                });
+
+                total += lineTotal;
+            }
+
+            _orderProductsService.AddRange(orderLines); // bulk insert
+            order.TotalAmount = Math.Round(total, 2, MidpointRounding.AwayFromZero);
+            UpdateOrder(order);
+
+            tx.Commit();
+            return order.OID;
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+    }
+}
