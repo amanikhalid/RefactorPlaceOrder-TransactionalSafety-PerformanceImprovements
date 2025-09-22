@@ -137,3 +137,11 @@ public int PlaceOrder(List<OrderItemDTO> items, int userId)
 }
 ```
 
+## Comparison of Approaches
+| Approach                           | Atomicity | Performance | Complexity   | Use Case                      |
+| ---------------------------------- | --------- | ----------- | ------------ | ----------------------------- |
+| **Original code**                  | Low     | Poor      | Low        | Prototype only                |
+| **Refactored service (above)**     | High    | Good      | Medium     | Default for most apps         |
+| **Stored Procedure w/ TVP**        | High    | Best     | Higher    | High traffic, enterprise apps |
+| **Reservation model (soft hold)**  | High    | Good      | High      | E-commerce carts, flash sales |
+| **Event-driven inventory service** | Eventual  | Best     | Very High | Microservices scale           |
