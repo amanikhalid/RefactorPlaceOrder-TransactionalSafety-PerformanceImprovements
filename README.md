@@ -37,3 +37,6 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 3. **Batch operations**  
    - Fetch products in a single query (`WHERE PID IN (...)`).  
    - Bulk insert order lines (`AddRange` or TVP).
+
+4. **Duplicate aggregation**  
+   - Combine duplicate items before processing.  
