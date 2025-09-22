@@ -28,3 +28,9 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 1. **Transactional safety**  
    - Wraps all operations in a DB transaction.  
    - Either all stock deductions + order lines succeed, or none.
+
+2. **Atomic stock update**  
+   - Uses a **conditional decrement** (`UPDATE Products SET Stock = Stock - @qty WHERE Stock >= @qty`).  
+   - Prevents negative stock even under concurrency.
+
+
