@@ -20,3 +20,6 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 - **N+1 queries:** each product fetched individually, multiple times.
 - **Per-row writes:** every line triggered a separate update/insert.
 - **Chatty service calls:** high latency under large orders or heavy load.
+
+---
+## Refactored Solution 
