@@ -4,6 +4,7 @@
 The original implementation of the `PlaceOrder` method worked correctly for the happy path but had several **data integrity** and **performance** issues.  
 This refactor ensures **atomic order placement**, prevents **negative stock**, and reduces **database round-trips**, while also improving code readability and auditability.
 
+--- 
 ## Problems in the Original Code
 - **No transaction:** risk of partial orders if an exception occurs.
 - **Race conditions:** concurrent orders could oversell stock.
@@ -13,3 +14,9 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 - **No price snapshotting:** order lines relied on mutable `Product.Price`.
 - **Currency rounding missing:** potential mismatched totals.
 - **Generic exceptions:** poor error handling for UI/API.
+
+---
+## Performance Bottlenecks
+- **N+1 queries:** each product fetched individually, multiple times.
+- **Per-row writes:** every line triggered a separate update/insert.
+- **Chatty service calls:** high latency under large orders or heavy load.
