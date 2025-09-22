@@ -40,3 +40,7 @@ This refactor ensures **atomic order placement**, prevents **negative stock**, a
 
 4. **Duplicate aggregation**  
    - Combine duplicate items before processing.  
+
+5. **Historical accuracy**  
+   - Snapshots `UnitPrice` and `LineTotal` per order line.  
+   - Ensures correct invoice history even if prices change.
